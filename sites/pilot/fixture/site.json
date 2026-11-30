@@ -1,0 +1,6 @@
+{
+  "id": "pilot/wrong-site",
+  "name": "CI fixture",
+  "publisher": "CI fixture",
+  "homeUrl": "https://fixture.example.org/webxr/"
+}
