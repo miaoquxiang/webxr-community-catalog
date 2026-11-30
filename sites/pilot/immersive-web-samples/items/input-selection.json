@@ -1,0 +1,26 @@
+{
+  "siteId": "pilot/immersive-web-samples",
+  "id": "input-selection",
+  "title": "WebXR 射线指向与选择",
+  "summary": "Immersive Web Community Group 发布的公开示例，展示如何使用 XR 控制器选择场景中的方块。试点目录仅链接原站。",
+  "category": "交互示例",
+  "entryUrl": "https://immersive-web.github.io/webxr-samples/input-selection.html",
+  "sourceUrl": "https://github.com/immersive-web/webxr-samples/blob/6d548461574f733e2d0578deb32b6f0387735dab/input-selection.html",
+  "version": "pilot-descriptor-v1",
+  "access": {
+    "loginRequired": false
+  },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": []
+  },
+  "compatibility": {
+    "xrModes": [
+      "immersive-vr"
+    ],
+    "inputs": [
+      "controller"
+    ]
+  }
+}
