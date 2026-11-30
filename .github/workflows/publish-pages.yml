@@ -1,0 +1,81 @@
+name: Publish community catalog
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: webxr-community-catalog
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/webxr-directory-template
+          ref: ${{ vars.WEBXR_TEMPLATE_COMMIT }}
+          persist-credentials: false
+          path: webxr-directory-template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and verify the template
+        env:
+          TEMPLATE_COMMIT: ${{ vars.WEBXR_TEMPLATE_COMMIT }}
+        run: |
+          [[ "$TEMPLATE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          npm ci --prefix webxr-directory-template
+          npm test --prefix webxr-directory-template
+          npm run build --prefix webxr-directory-template
+          npm ci --ignore-scripts --prefix webxr-community-catalog
+          npm test --prefix webxr-community-catalog
+      - name: Generate catalog and probe status
+        working-directory: webxr-community-catalog
+        env:
+          CATALOG_REPOSITORY: ${{ github.repository }}
+        run: node src/run.mjs publish "$GITHUB_SHA"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: webxr-community-catalog/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Confirm this is still the main commit
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          latest=$(git ls-remote "$REPO_URL" refs/heads/main | cut -f1)
+          test -n "$latest"
+          test "$latest" = "$GITHUB_SHA"
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Verify the deployed catalog
+        env:
+          PAGES_URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/" -o /dev/null
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/catalog.json?revision=$GITHUB_SHA" -o /tmp/catalog.json
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/status.json?revision=$GITHUB_SHA" -o /tmp/status.json
+          jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha' /tmp/catalog.json
+          jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha' /tmp/status.json

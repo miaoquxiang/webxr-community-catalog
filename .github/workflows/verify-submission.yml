@@ -1,0 +1,58 @@
+name: Verify submission
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: submission-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate submission
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: webxr-community-catalog
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/webxr-directory-template
+          ref: ${{ vars.WEBXR_TEMPLATE_COMMIT }}
+          persist-credentials: false
+          path: webxr-directory-template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read the proposed commit as data
+        working-directory: webxr-community-catalog
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$PR_HEAD"
+      - name: Install dependencies from trusted lockfiles
+        run: |
+          [[ "$TEMPLATE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          npm ci --ignore-scripts --prefix webxr-directory-template
+          npm ci --ignore-scripts --prefix webxr-community-catalog
+        env:
+          TEMPLATE_COMMIT: ${{ vars.WEBXR_TEMPLATE_COMMIT }}
+      - name: Check merged catalog and changed URLs
+        working-directory: webxr-community-catalog
+        env:
+          CATALOG_REPOSITORY: ${{ github.repository }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node src/run.mjs check "$PR_HEAD" "$PR_BASE"
