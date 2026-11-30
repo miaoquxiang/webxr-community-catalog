@@ -17,10 +17,12 @@ jobs:
     name: Validate submission
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      MAINTENANCE: ${{ github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'maintenance/') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ env.MAINTENANCE == 'true' && github.sha || github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
           path: webxr-community-catalog
@@ -34,6 +36,7 @@ jobs:
         with:
           node-version: '24'
       - name: Read the proposed commit as data
+        if: env.MAINTENANCE != 'true'
         working-directory: webxr-community-catalog
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -50,9 +53,30 @@ jobs:
         env:
           TEMPLATE_COMMIT: ${{ vars.WEBXR_TEMPLATE_COMMIT }}
       - name: Check merged catalog and changed URLs
+        if: env.MAINTENANCE != 'true'
         working-directory: webxr-community-catalog
         env:
           CATALOG_REPOSITORY: ${{ github.repository }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: node src/run.mjs check "$PR_HEAD" "$PR_BASE"
+      - name: Test and preview the maintainer changes
+        if: env.MAINTENANCE == 'true'
+        working-directory: webxr-community-catalog
+        env:
+          CATALOG_REPOSITORY: ${{ github.repository }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$PR_BASE" "$GITHUB_SHA" -- sites/; then
+            echo 'Use a separate submission PR to change listings under sites/.'
+            exit 1
+          fi
+          npm test --prefix ../webxr-directory-template
+          npm test
+          node src/run.mjs preview "$GITHUB_SHA"
+          test -s dist-preview/index.html
+          test -s dist-preview/en/index.html
+          test -s dist-preview/submit.html
+          test -s dist-preview/en/submit.html
+          jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha' dist-preview/catalog.json
+          jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha' dist-preview/translations.en.json

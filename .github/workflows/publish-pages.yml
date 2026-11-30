@@ -75,7 +75,12 @@ jobs:
           PAGES_URL: ${{ steps.deploy.outputs.page_url }}
         run: |
           curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/" -o /dev/null
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/en/" -o /dev/null
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/submit.html" -o /dev/null
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/en/submit.html" -o /dev/null
           curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/catalog.json?revision=$GITHUB_SHA" -o /tmp/catalog.json
           curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/status.json?revision=$GITHUB_SHA" -o /tmp/status.json
+          curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/translations.en.json?revision=$GITHUB_SHA" -o /tmp/translations.en.json
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha' /tmp/catalog.json
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha' /tmp/status.json
+          jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha and (.items | type == "object")' /tmp/translations.en.json

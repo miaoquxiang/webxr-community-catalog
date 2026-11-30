@@ -5,6 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { assembleCatalog, catalogFromTree, changedTargets, mergeSubmission } from "../src/catalog.mjs";
+import { displayCopy, itemKey, readEnglishCopy, requireNewTranslations } from "../src/translations.mjs";
+import { readCatalog } from "../../webxr-directory-template/src/contract.mjs";
+import { compileCatalogSchema } from "../../webxr-directory-template/src/schema.mjs";
 
 const fixture = JSON.parse(await readFile(new URL("../../webxr-directory-template/examples/catalog.json", import.meta.url)));
 const [site] = fixture.sites;
@@ -28,6 +31,41 @@ test("only probes added or modified records, and deletion remains publishable", 
   const empty = assemble([]);
   assert.deepEqual([...changedTargets(fixture, empty)], []);
   assert.deepEqual([...changedTargets(empty, fixture)], [`site:${site.id}`, `item:${site.id}/${item.id}`]);
+});
+
+test("requires both languages for new works and keeps already published listings valid", () => {
+  const en = { title: "Reef view", summary: "Observe the reef from several viewpoints." };
+  const translations = { en };
+  const english = Object.create(null);
+  const localized = assembleCatalog([siteFile, file(itemFile.path, { ...item, translations })], fixture.catalog, fixture.revision, english);
+  assert.deepEqual(localized, fixture);
+  assert.deepEqual(english[itemKey(item)], en);
+  assert.deepEqual([...changedTargets(fixture, localized)], []);
+  assert.doesNotThrow(() => requireNewTranslations(fixture, fixture, {}));
+  assert.doesNotThrow(() => requireNewTranslations(fixture, assemble([]), {}));
+  assert.throws(() => requireNewTranslations(assemble([]), fixture, {}), /新作品需要/);
+  assert.throws(() => requireNewTranslations(assemble([]), { items: [{ ...item, title: "   " }] }, english), /新作品需要/);
+  assert.doesNotThrow(() => requireNewTranslations(assemble([]), localized, english));
+  for (const invalid of [null, {}, { en: { title: en.title } }, { en: { ...en, summary: " " } }, { en: { ...en, title: "文".repeat(101) } }, { en, fr: en }]) {
+    assert.throws(() => assemble([siteFile, file(itemFile.path, { ...item, translations: invalid })]), /无效的 translations/);
+  }
+});
+
+test("serves a strict v1 projection and falls back when English copy is absent or stale", async () => {
+  const en = { title: "Reef view", summary: "Observe the reef from several viewpoints." };
+  const { validate } = await compileCatalogSchema();
+  const edited = { ...item, translations: { en } };
+  const raw = { ...fixture, items: [edited] };
+  const manifestUrl = "https://example.org/catalog.json";
+  assert.throws(() => readCatalog(Buffer.from(JSON.stringify(raw)), validate, manifestUrl), /additional properties/);
+  const english = {};
+  const projected = assembleCatalog([siteFile, file(itemFile.path, edited)], fixture.catalog, fixture.revision, english);
+  assert.deepEqual(readCatalog(Buffer.from(JSON.stringify(projected)), validate, manifestUrl), fixture);
+  const companion = { schemaVersion: 1, catalogRevision: fixture.revision, items: english };
+  assert.deepEqual(displayCopy(item, readEnglishCopy(companion, fixture.revision)), en);
+  assert.equal(displayCopy(item, {}), item);
+  assert.equal(displayCopy(item, { [itemKey(item)]: { ...en, summary: 6 } }), item);
+  assert.throws(() => readEnglishCopy(companion, "newer-catalog-revision"), /revision/);
 });
 
 test("reads a fork's proposed Git tree as data and rejects a mixed code change", async () => {

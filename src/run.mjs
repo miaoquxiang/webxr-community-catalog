@@ -1,8 +1,10 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { buildCommunitySite } from "./build-site.mjs";
 import { catalogFromTree, changedTargets, mergeSubmission } from "./catalog.mjs";
 import { probeCatalog } from "./probe.mjs";
-import { publicHttps, readCatalog } from "../../webxr-directory-template/src/contract.mjs";
+import { requireNewTranslations } from "./translations.mjs";
+import { catalogByteLimit, publicHttps, readCatalog } from "../../webxr-directory-template/src/contract.mjs";
 import { compileCatalogSchema } from "../../webxr-directory-template/src/schema.mjs";
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
@@ -17,32 +19,44 @@ const settings = {
   reportUrl: `https://github.com/${slug}/issues/new`,
   statusUrl: new URL("status.json", origin).href,
 };
-const { validate } = await compileCatalogSchema();
-const readTree = (tree, rev) => {
-  const data = catalogFromTree(cwd, tree, settings, rev);
+const { ajv, validate } = await compileCatalogSchema();
+const readTree = (tree, rev, english) => {
+  const data = catalogFromTree(cwd, tree, settings, rev, english);
   return readCatalog(Buffer.from(JSON.stringify(data)), validate, manifestUrl);
 };
 
 if (mode === "check") {
-  const catalog = readTree(mergeSubmission(cwd, base, revision), revision);
-  const selected = changedTargets(readTree(base, base), catalog);
+  const english = Object.create(null);
+  const catalog = readTree(mergeSubmission(cwd, base, revision), revision, english);
+  const previous = readTree(base, base);
+  requireNewTranslations(previous, catalog, english);
+  const selected = changedTargets(previous, catalog);
   const status = await probeCatalog(catalog, publicHttps, selected);
   const failed = status.results.filter(entry => entry.state !== "reachable");
   console.log(`WEBXR_PR_VALIDATION sha=${revision} checked=${status.results.length} failures=${failed.length}`);
   if (failed.length) throw new Error("新增或变更的站点未通过 HTTPS 检查");
-} else if (mode === "publish") {
-  const catalog = readTree(revision, revision);
-  const status = await probeCatalog(catalog, publicHttps);
-  const output = new URL("../dist/", import.meta.url);
-  await mkdir(output, { recursive: true });
-  await cp(new URL("../../webxr-directory-template/dist/", import.meta.url), output, { recursive: true });
+} else if (mode === "publish" || mode === "preview") {
+  const english = Object.create(null);
+  const catalog = readTree(revision, revision, english);
+  const preview = mode === "preview";
+  if (preview) delete catalog.catalog.statusUrl;
+  const translations = JSON.stringify({ schemaVersion: 1, catalogRevision: catalog.revision, items: english }) + "\n";
+  if (Buffer.byteLength(translations) > catalogByteLimit) throw new Error("英文目录文案超过 2 MiB");
+  const status = preview ? null : await probeCatalog(catalog, publicHttps);
+  const output = new URL(preview ? "../dist-preview/" : "../dist/", import.meta.url);
+  await buildCommunitySite(output, ajv, validate);
   const data = JSON.stringify(catalog) + "\n";
   readCatalog(Buffer.from(data), validate, manifestUrl);
   await Promise.all([
     writeFile(new URL("catalog.json", output), data),
-    writeFile(new URL("status.json", output), JSON.stringify(status) + "\n"),
+    writeFile(new URL("translations.en.json", output), translations),
   ]);
-  console.log(`WEBXR_PAGES_ARTIFACT sha=${revision} items=${catalog.items.length} checked=${status.results.length}`);
+  if (status) {
+    await writeFile(new URL("status.json", output), JSON.stringify(status) + "\n");
+    console.log(`WEBXR_PAGES_ARTIFACT sha=${revision} items=${catalog.items.length} translated=${Object.keys(english).length} checked=${status.results.length}`);
+  } else {
+    console.log(`WEBXR_PREVIEW_ARTIFACT sha=${revision} items=${catalog.items.length}`);
+  }
 } else {
-  throw new Error("使用 check <head> <base> 或 publish <main>");
+  throw new Error("使用 check <head> <base>、preview <commit> 或 publish <main>");
 }
