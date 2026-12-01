@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { hasRemovalApproval, requirePublicListings } from "../src/acceptance.mjs";
 import { assembleCatalog, catalogFromTree, changedTargets, mergeSubmission } from "../src/catalog.mjs";
 import { displayCopy, itemKey, readEnglishCopy, requireNewTranslations } from "../src/translations.mjs";
 import { readCatalog } from "../../webxr-directory-template/src/contract.mjs";
@@ -31,6 +32,21 @@ test("only probes added or modified records, and deletion remains publishable", 
   const empty = assemble([]);
   assert.deepEqual([...changedTargets(fixture, empty)], []);
   assert.deepEqual([...changedTargets(empty, fixture)], [`site:${site.id}`, `item:${site.id}/${item.id}`]);
+});
+
+test("reserves the fixture ID for the acceptance catalog and requires two current reviews to remove it", () => {
+  assert.throws(() => requirePublicListings({ sites: [{ id: "miaoquxiang/moderation-acceptance" }] }), /独立/);
+  assert.equal(requirePublicListings(fixture), fixture);
+  const review = (login, commit_id = "head", state = "APPROVED") => ({
+    user: { login, type: "User" }, commit_id, state, author_association: "MEMBER",
+  });
+  const eligible = new Set(["alice", "bob", "carol", "author"]);
+  const reviews = [review("alice"), review("Alice"), review("bob", "old"), review("author")];
+  assert.equal(hasRemovalApproval(reviews, eligible, "author", "head"), false);
+  reviews.push(review("bob"));
+  assert.equal(hasRemovalApproval(reviews, eligible, "author", "head"), true);
+  reviews.push(review("carol", "head", "CHANGES_REQUESTED"));
+  assert.equal(hasRemovalApproval(reviews, eligible, "author", "head"), false);
 });
 
 test("requires both languages for new works and keeps already published listings valid", () => {

@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { buildAcceptanceCatalog, requirePublicListings } from "./acceptance.mjs";
 import { buildCommunitySite } from "./build-site.mjs";
 import { catalogFromTree, changedTargets, mergeSubmission } from "./catalog.mjs";
 import { probeCatalog } from "./probe.mjs";
@@ -22,7 +23,7 @@ const settings = {
 const { ajv, validate } = await compileCatalogSchema();
 const readTree = (tree, rev, english) => {
   const data = catalogFromTree(cwd, tree, settings, rev, english);
-  return readCatalog(Buffer.from(JSON.stringify(data)), validate, manifestUrl);
+  return requirePublicListings(readCatalog(Buffer.from(JSON.stringify(data)), validate, manifestUrl));
 };
 
 if (mode === "check") {
@@ -51,6 +52,14 @@ if (mode === "check") {
     writeFile(new URL("catalog.json", output), data),
     writeFile(new URL("translations.en.json", output), translations),
   ]);
+  const acceptanceBase = new URL("acceptance/", origin);
+  const acceptance = buildAcceptanceCatalog(cwd, revision, slug, acceptanceBase);
+  if (acceptance) {
+    const acceptanceUrl = new URL("catalog.json", acceptanceBase);
+    const acceptanceData = JSON.stringify(acceptance) + "\n";
+    readCatalog(Buffer.from(acceptanceData), validate, acceptanceUrl.href);
+    await writeFile(new URL("acceptance/catalog.json", output), acceptanceData);
+  }
   if (status) {
     await writeFile(new URL("status.json", output), JSON.stringify(status) + "\n");
     console.log(`WEBXR_PAGES_ARTIFACT sha=${revision} items=${catalog.items.length} translated=${Object.keys(english).length} checked=${status.results.length}`);

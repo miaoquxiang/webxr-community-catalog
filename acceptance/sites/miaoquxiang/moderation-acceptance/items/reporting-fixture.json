@@ -1,0 +1,12 @@
+{
+  "siteId": "miaoquxiang/moderation-acceptance",
+  "id": "reporting-fixture",
+  "title": "社区举报与下架验收",
+  "summary": "显示合成验收标记，用于验证 Launcher 举报、截图初审、暂停添加和下架。",
+  "category": "验收",
+  "entryUrl": "https://miaoquxiang.github.io/webxr-community-catalog/acceptance/index.html",
+  "version": "acceptance-v1",
+  "access": { "loginRequired": false },
+  "rating": { "recommendedMinAge": null, "contentWarnings": [], "comfortWarnings": [] },
+  "compatibility": { "xrModes": ["inline"], "inputs": ["mouse-keyboard", "touch"] }
+}

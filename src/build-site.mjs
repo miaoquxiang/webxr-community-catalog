@@ -11,7 +11,7 @@ export async function buildCommunitySite(output, ajv, validate) {
   const standaloneCode = requireTemplate("ajv/dist/standalone/index.js").default;
   await mkdir(output, { recursive: true });
   await Promise.all([
-    ...["index.html", "submit.html", "community.css", "site.css", "hero.webp", "en"].map(name =>
+    ...["index.html", "submit.html", "community.css", "site.css", "hero.webp", "en", "acceptance"].map(name =>
       cp(new URL(name, source), new URL(name, output), { recursive: true })
     ),
     build({
