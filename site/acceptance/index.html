@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>WebXR 社区举报验收</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+      background: #101a24;
+      color: #eef6fa;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 36rem); padding: clamp(22px, 6vw, 42px); border: 1px solid #375468; border-radius: 20px; background: #172735; }
+    h1 { margin: 0 0 12px; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.3; }
+    p { margin: 0 0 22px; color: #c2d3de; }
+    canvas, code { display: block; width: 100%; border-radius: 10px; background: #223f4a; }
+    canvas { height: 84px; }
+    code { margin-bottom: 22px; padding: 12px; color: #aef0d5; overflow-wrap: anywhere; }
+    button { font: inherit; color: #102d2a; background: #aef0d5; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+    #xr-status { margin: 10px 0 0; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>WebXR 社区举报验收</h1>
+    <p>仅供验收。请截取包含下方标记的画面，再从 Launcher 提交该站点的举报。</p>
+    <code>WEBXR-MODERATION-FIXTURE</code>
+    <canvas width="480" height="84" hidden></canvas>
+    <button type="button" hidden>启动内嵌 XR</button>
+    <p id="xr-status" role="status" hidden></p>
+  </main>
+  <script>
+    const button = document.querySelector("button");
+    const canvas = document.querySelector("canvas");
+    const status = document.querySelector("#xr-status");
+    let session;
+
+    if (navigator.xr && window.XRWebGLLayer) button.hidden = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        if (session) {
+          await session.end();
+        } else {
+          const gl = canvas.getContext("webgl", { xrCompatible: true });
+          if (!gl) throw new Error("WebGL 不可用");
+          await gl.makeXRCompatible();
+          session = await navigator.xr.requestSession("inline");
+          session.addEventListener("end", () => {
+            session = undefined;
+            canvas.hidden = true;
+            button.textContent = "启动内嵌 XR";
+            status.textContent = "内嵌 XR 已结束";
+          }, { once: true });
+          const layer = new XRWebGLLayer(session, gl);
+          session.updateRenderState({ baseLayer: layer });
+          const draw = (_, frame) => {
+            if (frame.session !== session) return;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+            gl.clearColor(.20, .65, .50, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            session.requestAnimationFrame(draw);
+          };
+          canvas.hidden = false;
+          session.requestAnimationFrame(draw);
+          button.textContent = "结束内嵌 XR";
+          status.textContent = "内嵌 XR 已启动";
+        }
+      } catch (error) {
+        if (session) await session.end();
+        status.textContent = "内嵌 XR 启动失败 · " + error.message;
+      } finally {
+        button.disabled = false;
+        status.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

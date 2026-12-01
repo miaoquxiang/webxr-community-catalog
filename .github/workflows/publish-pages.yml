@@ -84,3 +84,8 @@ jobs:
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha' /tmp/catalog.json
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha' /tmp/status.json
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha and (.items | type == "object")' /tmp/translations.en.json
+          if [ "$GITHUB_REPOSITORY" = "miaoquxiang/webxr-community-catalog" ]; then
+            curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/acceptance/index.html" -o /dev/null
+            curl --fail --silent --show-error --max-time 20 "${PAGES_URL%/}/acceptance/catalog.json?revision=$GITHUB_SHA" -o /tmp/acceptance.json
+            jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha and .catalog.id == "webxr-community-acceptance"' /tmp/acceptance.json
+          fi

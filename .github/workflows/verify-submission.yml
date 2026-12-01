@@ -4,9 +4,12 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: submission-${{ github.event.pull_request.number }}
@@ -15,10 +18,11 @@ concurrency:
 jobs:
   verify:
     name: Validate submission
+    if: github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      MAINTENANCE: ${{ github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'maintenance/') }}
+      MAINTENANCE: ${{ github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'maintenance/') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +64,14 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: node src/run.mjs check "$PR_HEAD" "$PR_BASE"
+      - name: Require two reviews to remove the acceptance fixture
+        if: env.MAINTENANCE == 'true'
+        working-directory: webxr-community-catalog
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          WEBXR_ACCEPTANCE_REVIEWERS: ${{ vars.WEBXR_ACCEPTANCE_REVIEWERS }}
+          GH_TOKEN: ${{ github.token }}
+        run: node src/acceptance-review.mjs "$PR_BASE" "$GITHUB_SHA"
       - name: Test and preview the maintainer changes
         if: env.MAINTENANCE == 'true'
         working-directory: webxr-community-catalog
@@ -80,3 +92,7 @@ jobs:
           test -s dist-preview/en/submit.html
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha' dist-preview/catalog.json
           jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .catalogRevision == $sha' dist-preview/translations.en.json
+          if [ "$GITHUB_REPOSITORY" = "miaoquxiang/webxr-community-catalog" ]; then
+            test -s dist-preview/acceptance/index.html
+            jq -e --arg sha "$GITHUB_SHA" '.schemaVersion == 1 and .revision == $sha and .catalog.id == "webxr-community-acceptance"' dist-preview/acceptance/catalog.json
+          fi

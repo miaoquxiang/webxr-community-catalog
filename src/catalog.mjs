@@ -38,15 +38,17 @@ export function assembleCatalog(files, catalog, revision, english = Object.creat
   return { schemaVersion: 1, revision, catalog, sites, items };
 }
 
-export function catalogFromTree(cwd, tree, settings, revision, english) {
+export function catalogFromTree(cwd, tree, settings, revision, english, prefix = "") {
   if (!/^[0-9a-f]{40}$/u.test(tree)) throw new Error("需要有效的 Git 树或提交 SHA");
-  const paths = git(cwd, "ls-tree", "-rz", tree, "--", "sites").toString("utf8").split("\0").filter(Boolean);
+  const paths = git(cwd, "ls-tree", "-rz", tree, "--", `${prefix}sites`).toString("utf8").split("\0").filter(Boolean);
   if (paths.length > 2000) throw new Error("投稿文件数量超过 v1 限制");
   let total = 0;
   const files = paths.map(line => {
     const match = /^100644 blob ([a-f0-9]{40})\t([^\r\n]+)$/u.exec(line);
-    if (!match || !submission.test(match[2])) throw new Error("投稿范围仅允许规范路径下的普通 JSON 文件");
-    const [, hash, path] = match;
+    if (!match || !match[2].startsWith(prefix)) throw new Error("目录仅允许规范路径下的普通 JSON 文件");
+    const [, hash, source] = match;
+    const path = source.slice(prefix.length);
+    if (!submission.test(path)) throw new Error(`目录路径无效 ${source}`);
     const size = Number(git(cwd, "cat-file", "-s", hash));
     total += size;
     if (size > 128 * 1024 || total > 2 * 1024 * 1024) throw new Error(`目录数据超过 v1 限制 ${path}`);
