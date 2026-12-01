@@ -47,14 +47,18 @@ async function getEnglishCopy(revision) {
 
 function renderItem(item, author, english) {
   const row = element("li");
+  const media = element("div");
+  media.className = "work-cover";
+  media.setAttribute("aria-hidden", "true");
+  row.append(media);
   if (item.coverUrl) {
     const cover = element("img");
     cover.alt = "";
     cover.loading = "lazy";
     cover.referrerPolicy = "no-referrer";
-    cover.addEventListener("error", () => cover.replaceWith(element("p", copy.coverError)), { once: true });
+    cover.addEventListener("error", () => cover.remove(), { once: true });
     cover.src = item.coverUrl;
-    row.append(cover);
+    media.append(cover);
   }
   const { title, summary } = displayCopy(item, english);
   row.append(element("h3", title), element("p", `${author.name} · ${author.publisher} · ${item.category}`), element("p", summary));
