@@ -5,6 +5,7 @@
   "summary": "在立体海湾里发网捕鱼、挑战目标、收集鱼类并布置自己的鱼池。可在网页试玩，也可用公开模板改编玩法和场景。",
   "category": "休闲游戏",
   "entryUrl": "https://miaoquxiang.github.io/webxr-fishing/",
+  "coverUrl": "https://miaoquxiang.github.io/webxr-fishing/ui/tidal-fishing-cover.jpg",
   "sourceUrl": "https://github.com/miaoquxiang/webxr-fishing",
   "version": "pages-c356d1c",
   "access": {
