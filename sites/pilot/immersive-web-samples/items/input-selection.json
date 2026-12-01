@@ -6,6 +6,7 @@
   "category": "交互示例",
   "entryUrl": "https://immersive-web.github.io/webxr-samples/input-selection.html",
   "sourceUrl": "https://github.com/immersive-web/webxr-samples/blob/6d548461574f733e2d0578deb32b6f0387735dab/input-selection.html",
+  "coverUrl": "https://immersive-web.github.io/webxr-samples/media/thumbnails/cube-room.png",
   "version": "pilot-descriptor-v1",
   "access": {
     "loginRequired": false
