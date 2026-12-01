@@ -1,0 +1,34 @@
+{
+  "siteId": "miaoquxiang/webxr-fishing",
+  "id": "tidal-fishing-sandbox",
+  "title": "潮汐 · 立体捕鱼沙盘",
+  "summary": "在立体海湾里发网捕鱼、挑战目标、收集鱼类并布置自己的鱼池。可在网页试玩，也可用公开模板改编玩法和场景。",
+  "category": "休闲游戏",
+  "entryUrl": "https://miaoquxiang.github.io/webxr-fishing/",
+  "sourceUrl": "https://github.com/miaoquxiang/webxr-fishing",
+  "version": "pages-c356d1c",
+  "access": {
+    "loginRequired": false
+  },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": []
+  },
+  "compatibility": {
+    "xrModes": [
+      "inline",
+      "immersive-vr"
+    ],
+    "inputs": [
+      "mouse-keyboard",
+      "controller"
+    ]
+  },
+  "translations": {
+    "en": {
+      "title": "Tides · WebXR Fishing Sandbox",
+      "summary": "Cast a net in a miniature bay, take on challenges, collect fish, and arrange a pond. Play in the browser or remix the experience from the public template."
+    }
+  }
+}
