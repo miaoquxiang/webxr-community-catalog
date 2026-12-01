@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>生成 WebXR 投稿清单</title>
+  <link rel="alternate" hreflang="en" href="./en/submit.html">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./submit.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav class="form-nav" aria-label="表单导航">
+      <a href="./">← 返回社区目录</a>
+      <a class="language" lang="en" hreflang="en" href="./en/submit.html">English</a>
+    </nav>
+    <h1>生成 WebXR 投稿清单</h1>
+    <p class="form-intro">请为新作品填写中英文标题和简介。表单会在浏览器中生成供 GitHub 投稿使用的 JSON 文件。<a href="https://github.com/miaoquxiang/webxr-community-catalog/blob/main/CONTRIBUTING.md">查看投稿指南</a>。</p>
+    <form id="submission">
+      <fieldset>
+        <legend>创作者站点</legend>
+        <label>发布者命名空间 <input name="publisherId" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="example-studio"></label>
+        <label>站点 ID <input name="site" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="samples"></label>
+        <p class="field-hint">ID 使用小写字母、数字和连字符，以字母或数字起头。</p>
+        <label>站点名称 <input name="siteName" required maxlength="100"></label>
+        <label>发布者名称 <input name="publisher" required maxlength="100"></label>
+        <label>站点主页 <input name="homeUrl" type="url" required maxlength="1000"></label>
+        <label>举报或联系地址（选填） <input name="reportUrl" type="url" maxlength="1000"></label>
+      </fieldset>
+      <fieldset>
+        <legend>作品</legend>
+        <label>作品 ID <input name="id" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="reef-view"></label>
+        <label>内容版本 <input name="version" required maxlength="64" placeholder="1.0.0"></label>
+        <label>中文标题 <input name="title" lang="zh-CN" required maxlength="100"></label>
+        <label>中文简介 <textarea name="summary" lang="zh-CN" required maxlength="500"></textarea></label>
+        <label>英文标题 <input name="titleEn" lang="en" required maxlength="100"></label>
+        <label>英文简介 <textarea name="summaryEn" lang="en" required maxlength="500"></textarea></label>
+        <label>分类 <input name="category" required maxlength="40"></label>
+        <label>作品入口 <input name="entryUrl" type="url" required maxlength="1000"></label>
+        <label>封面地址（选填） <input name="coverUrl" type="url" maxlength="1000"></label>
+        <label>源码或来源地址（选填） <input name="sourceUrl" type="url" maxlength="1000"></label>
+        <label class="check"><input name="login" type="checkbox"> 需要站点登录</label>
+        <label>建议最低年龄（0 表示全年龄，留空表示未分级） <input name="recommendedAge" type="number" min="0" max="99"></label>
+        <label>实际最低访问年龄（选填） <input name="accessAge" type="number" min="0" max="99"></label>
+        <div id="choices"></div>
+      </fieldset>
+      <button type="submit">校验并生成下载</button>
+    </form>
+    <p id="form-result" role="status"></p>
+    <nav id="downloads" aria-label="下载清单"></nav>
+  </main>
+</body>
+</html>

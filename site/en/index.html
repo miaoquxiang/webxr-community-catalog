@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore WebXR experiences from independent creators or submit your own.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>WebXR Community Catalog</title>
+  <link rel="alternate" hreflang="zh-CN" href="../">
+  <link rel="stylesheet" href="../community.css">
+  <script type="module" src="../catalog.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#experiences">Skip to experiences</a>
+  <header class="masthead wrap">
+    <a class="brand" href="./"><span aria-hidden="true"></span> WebXR Community Catalog</a>
+    <nav aria-label="Site navigation">
+      <a href="#experiences">Experiences</a>
+      <a href="#creators">For creators</a>
+      <a href="https://github.com/miaoquxiang/webxr-community-catalog">GitHub ↗</a>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="../">简体中文</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="name">
+      <div class="hero-copy">
+        <h1 id="name">WebXR Community Catalog</h1>
+        <p>Open XR experiences from independent creators in your browser or save your favorites in Miaoquxiang Launcher.</p>
+        <div class="actions">
+          <a class="button primary" href="#experiences">Browse experiences <span aria-hidden="true">↓</span></a>
+          <a class="button quiet" href="#creators">Submit an experience <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </section>
+    <section class="collection" id="experiences" aria-labelledby="works-title">
+      <div class="section-head">
+        <div><h2 id="works-title">Community experiences</h2><p id="status" role="status">Loading the catalog…</p></div>
+        <details class="subscription">
+          <summary>Enable in Launcher</summary>
+          <p>In the Chinese Launcher, go to <span lang="zh-CN">「编辑主界面 → 添加应用 → 添加 XR 网页体验」</span> (Edit home screen → Add app → Add XR web experience). Select <span lang="zh-CN">「WebXR 社区目录」</span> and enable it. Your network needs access to GitHub Pages.</p>
+          <a id="subscription" href="../catalog.json">View subscription manifest ↗</a>
+        </details>
+      </div>
+      <ul id="works" aria-label="Community experiences"></ul>
+      <noscript><p>Enable JavaScript to browse experiences or open the <a href="../catalog.json">JSON manifest</a> directly.</p></noscript>
+    </section>
+    <section class="creator-panel" id="creators" aria-labelledby="creator-title">
+      <div>
+        <h2 id="creator-title">Share your WebXR experience</h2>
+        <p>Publish your experience at a public HTTPS address, generate your submission files, and open a pull request in the community repository.</p>
+        <a class="button dark" href="./submit.html">Build submission files <span aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="resources">
+        <li><a href="https://github.com/miaoquxiang/webxr-community-catalog/blob/main/CONTRIBUTING.en.md">Contributor guide <span>Submit, update, or withdraw ↗</span></a></li>
+        <li><a href="https://github.com/miaoquxiang/webxr-community-catalog/tree/main/skills/webxr-community-submission">Submission Skill <span>For coding assistants ↗</span></a></li>
+        <li><a href="https://github.com/miaoquxiang/webxr-directory-template/blob/main/README.en.md">Template and schemas <span>Host your own catalog ↗</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <p>Creators host their own experiences. Reachability reflects the HTTP result observed by the latest check.</p>
+    <nav aria-label="More information">
+      <a id="report" hidden>Report an issue</a>
+      <a href="https://github.com/miaoquxiang/webxr-community-catalog/blob/main/README.en.md">Documentation ↗</a>
+    </nav>
+  </footer>
+</body>
+</html>

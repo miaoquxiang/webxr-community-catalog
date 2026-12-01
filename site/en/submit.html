@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Build WebXR submission files</title>
+  <link rel="alternate" hreflang="zh-CN" href="../submit.html">
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../submit.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav class="form-nav" aria-label="Form navigation">
+      <a href="./">← Back to the community catalog</a>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="../submit.html">简体中文</a>
+    </nav>
+    <h1>Build WebXR submission files</h1>
+    <p class="form-intro">Provide a Chinese and English title and summary for each new experience. The form generates the JSON files in your browser for submission on GitHub. <a href="https://github.com/miaoquxiang/webxr-community-catalog/blob/main/CONTRIBUTING.en.md">Read the contributor guide</a>.</p>
+    <form id="submission">
+      <fieldset>
+        <legend>Creator site</legend>
+        <label>Publisher namespace <input name="publisherId" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="example-studio"></label>
+        <label>Site ID <input name="site" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="samples"></label>
+        <p class="field-hint">Use lowercase letters, digits, and hyphens. Start each ID with a letter or digit.</p>
+        <label>Site name <input name="siteName" required maxlength="100"></label>
+        <label>Publisher name <input name="publisher" required maxlength="100"></label>
+        <label>Site home page <input name="homeUrl" type="url" required maxlength="1000"></label>
+        <label>Report or contact URL (optional) <input name="reportUrl" type="url" maxlength="1000"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Experience</legend>
+        <label>Experience ID <input name="id" required maxlength="48" pattern="[a-z0-9][a-z0-9\-]{0,47}" placeholder="reef-view"></label>
+        <label>Content version <input name="version" required maxlength="64" placeholder="1.0.0"></label>
+        <label>Chinese title <input name="title" lang="zh-CN" required maxlength="100"></label>
+        <label>Chinese summary <textarea name="summary" lang="zh-CN" required maxlength="500"></textarea></label>
+        <label>English title <input name="titleEn" lang="en" required maxlength="100"></label>
+        <label>English summary <textarea name="summaryEn" lang="en" required maxlength="500"></textarea></label>
+        <label>Category <input name="category" required maxlength="40"></label>
+        <label>Experience URL <input name="entryUrl" type="url" required maxlength="1000"></label>
+        <label>Cover image URL (optional) <input name="coverUrl" type="url" maxlength="1000"></label>
+        <label>Source code or attribution URL (optional) <input name="sourceUrl" type="url" maxlength="1000"></label>
+        <label class="check"><input name="login" type="checkbox"> Site sign-in required</label>
+        <label>Recommended minimum age (0 for all ages, blank for unrated) <input name="recommendedAge" type="number" min="0" max="99"></label>
+        <label>Minimum access age (optional) <input name="accessAge" type="number" min="0" max="99"></label>
+        <div id="choices"></div>
+      </fieldset>
+      <button type="submit">Validate and generate files</button>
+    </form>
+    <p id="form-result" role="status"></p>
+    <nav id="downloads" aria-label="Download submission files"></nav>
+  </main>
+</body>
+</html>
