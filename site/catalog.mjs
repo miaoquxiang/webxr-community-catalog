@@ -73,6 +73,13 @@ function renderItem(item, author, english) {
   const probeLabel = element("p", copy.unchecked);
   probeLabel.dataset.probeKey = itemKey(item);
   row.append(probeLabel, link);
+  if (item.sourceUrl) {
+    const source = element("a", copy.source);
+    source.href = item.sourceUrl;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    row.append(element("span", " · "), source);
+  }
   return row;
 }
 
