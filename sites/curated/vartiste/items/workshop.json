@@ -6,7 +6,8 @@
   "category": "创作工具",
   "entryUrl": "https://vartiste.xyz/",
   "sourceUrl": "https://gitlab.com/zach-geek/vartiste",
-  "version": "curated-descriptor-v1",
+  "coverUrl": "https://vartiste.xyz/preview.jpg",
+  "version": "curated-descriptor-v2",
   "access": { "loginRequired": false },
   "rating": {
     "recommendedMinAge": null,

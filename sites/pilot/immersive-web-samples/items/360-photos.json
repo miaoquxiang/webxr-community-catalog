@@ -6,7 +6,8 @@
   "category": "交互示例",
   "entryUrl": "https://immersive-web.github.io/webxr-samples/360-photos.html",
   "sourceUrl": "https://github.com/immersive-web/webxr-samples/blob/6d548461574f733e2d0578deb32b6f0387735dab/360-photos.html",
-  "version": "curated-descriptor-v1",
+  "coverUrl": "https://cdn.polyhaven.com/asset_img/primary/kloppenheim_06.png?height=760",
+  "version": "curated-descriptor-v2",
   "access": { "loginRequired": false },
   "rating": {
     "recommendedMinAge": null,
