@@ -1,0 +1,26 @@
+{
+  "siteId": "pilot/immersive-web-samples",
+  "id": "360-photos",
+  "title": "360 Photos · 立体全景照片",
+  "summary": "在浏览器或 VR 中转动视角查看一张 360 度立体全景照片。适合作为全景浏览和 WebXR 会话的入门示例。",
+  "category": "交互示例",
+  "entryUrl": "https://immersive-web.github.io/webxr-samples/360-photos.html",
+  "sourceUrl": "https://github.com/immersive-web/webxr-samples/blob/6d548461574f733e2d0578deb32b6f0387735dab/360-photos.html",
+  "version": "curated-descriptor-v1",
+  "access": { "loginRequired": false },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": []
+  },
+  "compatibility": {
+    "xrModes": ["inline", "immersive-vr"],
+    "inputs": ["mouse-keyboard", "touch"]
+  },
+  "translations": {
+    "en": {
+      "title": "360 Photos · Stereoscopic Panorama",
+      "summary": "Look around a stereoscopic 360-degree photo in your browser or in VR. A small example of panoramic viewing and WebXR sessions."
+    }
+  }
+}

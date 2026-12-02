@@ -1,0 +1,26 @@
+{
+  "siteId": "curated/previzxr",
+  "id": "virtual-camera",
+  "title": "PrevizXR · 虚拟摄影棚",
+  "summary": "摆放角色、道具和灯光，用虚拟摄影机排练运镜并录制镜头。支持电脑端布景和沉浸式拍摄。",
+  "category": "创作工具",
+  "entryUrl": "https://sirjoeyama.github.io/PrevizXR/",
+  "sourceUrl": "https://github.com/SirJoeYama/PrevizXR",
+  "version": "curated-descriptor-v1",
+  "access": { "loginRequired": false },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": ["smooth-locomotion"]
+  },
+  "compatibility": {
+    "xrModes": ["immersive-vr"],
+    "inputs": ["mouse-keyboard", "controller", "hand-tracking"]
+  },
+  "translations": {
+    "en": {
+      "title": "PrevizXR · Virtual Studio",
+      "summary": "Arrange actors, props, and lights, then rehearse camera moves and record shots with a virtual camera. Build scenes on desktop and shoot in VR."
+    }
+  }
+}

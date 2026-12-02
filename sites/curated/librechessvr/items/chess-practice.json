@@ -1,0 +1,26 @@
+{
+  "siteId": "curated/librechessvr",
+  "id": "chess-practice",
+  "title": "LibreChessVR · 国际象棋练习",
+  "summary": "在三维棋盘上练习战术题、识别棋格或自由摆棋。电脑和 VR 均可练习，联机对局需要连接 Lichess 账号。",
+  "category": "益智游戏",
+  "entryUrl": "https://librechessvr.com/",
+  "sourceUrl": "https://github.com/comino/LibreChessVR",
+  "version": "curated-descriptor-v1",
+  "access": { "loginRequired": false },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": []
+  },
+  "compatibility": {
+    "xrModes": ["immersive-vr"],
+    "inputs": ["mouse-keyboard", "controller", "hand-tracking"]
+  },
+  "translations": {
+    "en": {
+      "title": "LibreChessVR · Chess Practice",
+      "summary": "Solve tactics puzzles, practice finding squares, or set up a free board in 3D. Practice on a desktop or in VR. Online matches require a connected Lichess account."
+    }
+  }
+}
