@@ -1,0 +1,26 @@
+{
+  "siteId": "curated/vartiste",
+  "id": "workshop",
+  "title": "VARTISTE · VR 绘画工坊",
+  "summary": "用 VR 手柄在画布上绘画，或给三维模型上色和编辑纹理。",
+  "category": "创作工具",
+  "entryUrl": "https://vartiste.xyz/",
+  "sourceUrl": "https://gitlab.com/zach-geek/vartiste",
+  "version": "curated-descriptor-v1",
+  "access": { "loginRequired": false },
+  "rating": {
+    "recommendedMinAge": null,
+    "contentWarnings": [],
+    "comfortWarnings": []
+  },
+  "compatibility": {
+    "xrModes": ["immersive-vr"],
+    "inputs": ["controller"]
+  },
+  "translations": {
+    "en": {
+      "title": "VARTISTE · VR Painting Workshop",
+      "summary": "Use VR controllers to paint on a canvas or color and texture 3D models."
+    }
+  }
+}
