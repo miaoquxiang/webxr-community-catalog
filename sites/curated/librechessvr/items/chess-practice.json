@@ -6,7 +6,8 @@
   "category": "益智游戏",
   "entryUrl": "https://librechessvr.com/",
   "sourceUrl": "https://github.com/comino/LibreChessVR",
-  "version": "curated-descriptor-v1",
+  "coverUrl": "https://raw.githubusercontent.com/comino/LibreChessVR/8637b9bbfbae9dcff17f86ac6f8d9d2ad6396769/docs/img/practice.png",
+  "version": "curated-descriptor-v2",
   "access": { "loginRequired": false },
   "rating": {
     "recommendedMinAge": null,

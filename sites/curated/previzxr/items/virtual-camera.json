@@ -6,7 +6,8 @@
   "category": "创作工具",
   "entryUrl": "https://sirjoeyama.github.io/PrevizXR/",
   "sourceUrl": "https://github.com/SirJoeYama/PrevizXR",
-  "version": "curated-descriptor-v1",
+  "coverUrl": "https://raw.githubusercontent.com/SirJoeYama/PrevizXR/9d3da5198f788877b82d6c9b59c9d5b23047451f/docs/screenshot.jpg",
+  "version": "curated-descriptor-v2",
   "access": { "loginRequired": false },
   "rating": {
     "recommendedMinAge": null,
